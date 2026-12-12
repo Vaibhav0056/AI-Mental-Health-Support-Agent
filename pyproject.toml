@@ -1,7 +1,7 @@
 [project]
-name = "safespace-ai-agent"
+name = "ai-mental-health-support-agent"
 version = "0.1.0"
-description = "A local AI mental health support demo"
+description = "AI-guided emotional check-ins, local therapist discovery, and trusted-contact alerts"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

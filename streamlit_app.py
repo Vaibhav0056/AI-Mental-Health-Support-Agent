@@ -3,10 +3,14 @@ import os
 import requests
 import streamlit as st
 
-BACKEND_URL = os.getenv("SAFESPACE_BACKEND_URL", "http://127.0.0.1:8000").rstrip("/")
+BACKEND_URL = (
+    os.getenv("MENTAL_HEALTH_AGENT_BACKEND_URL")
+    or os.getenv("SAFESPACE_BACKEND_URL")
+    or "http://127.0.0.1:8000"
+).rstrip("/")
 
-st.set_page_config(page_title="SafeSpace", layout="wide")
-st.title("SafeSpace")
+st.set_page_config(page_title="AI Mental Health Support Agent", layout="wide")
+st.title("AI Mental Health Support Agent")
 st.caption("AI mental health support. In immediate danger, contact local emergency services.")
 
 if "chat_history" not in st.session_state:
@@ -72,6 +76,6 @@ if user_input := st.chat_input("What's on your mind today?", max_chars=4000):
                 ])
             else:
                 detail = data.get("detail") if isinstance(data, dict) else None
-                st.error(detail if isinstance(detail, str) else "SafeSpace could not generate a reply.")
+                st.error(detail if isinstance(detail, str) else "The agent could not generate a reply.")
         except (requests.RequestException, ValueError):
-            st.error("SafeSpace could not reach the chat service. Check that the backend is running.")
+            st.error("The chat service could not be reached. Check that the backend is running.")

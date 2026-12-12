@@ -12,7 +12,7 @@ from .ai_agent import get_graph, parse_response
 from .config import EMERGENCY_CALL_TOKEN, EMERGENCY_CONTACT, OPENAI_API_KEY
 from .tools import call_emergency
 
-app = FastAPI()
+app = FastAPI(title="AI Mental Health Support Agent")
 _call_lock = Lock()
 _next_call_at = 0.0
 

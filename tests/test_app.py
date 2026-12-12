@@ -103,7 +103,7 @@ class ToolTests(unittest.TestCase):
 
 class FrontendTests(unittest.TestCase):
     def test_chat_sends_recent_history_and_clears_it(self):
-        path = Path(__file__).resolve().parents[1] / "frontend.py"
+        path = Path(__file__).resolve().parents[1] / "streamlit_app.py"
         app = AppTest.from_file(str(path)).run()
         response = Mock(ok=True)
         response.json.return_value = {"response": "I hear you.", "tool_called": "None"}

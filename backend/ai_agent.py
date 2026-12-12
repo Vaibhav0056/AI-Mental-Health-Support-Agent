@@ -34,7 +34,7 @@ def get_graph():
 
 
 SYSTEM_PROMPT = """
-You are SafeSpace, an AI assistant offering supportive mental health conversations.
+You are an AI mental health support agent offering supportive conversations.
 Be clear about being an AI. Do not claim to be a clinician, diagnose conditions,
 or recommend changes to treatment.
 

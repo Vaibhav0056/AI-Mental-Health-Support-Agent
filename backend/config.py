@@ -8,7 +8,7 @@ load_dotenv(project_root / "backend" / ".env")
 load_dotenv(project_root / ".env")
 
 DEFAULT_EMERGENCY_MESSAGE = (
-    "This is an automated SafeSpace alert. Someone you care about may need your help. "
+    "This is an automated alert from AI Mental Health Support Agent. Someone you care about may need your help. "
     "Please reach out to them now."
 )
 EMERGENCY_CONTACT = os.getenv("EMERGENCY_CONTACT", "").strip()
