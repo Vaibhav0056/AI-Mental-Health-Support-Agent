@@ -1,0 +1,16 @@
+# Keep these aligned with pyproject.toml.
+fastapi>=0.116.1
+httpx>=0.28
+langchain>=1.0,<2
+langchain-core>=1.2.22,<2
+langchain-openai>=1.1.14,<2
+langgraph>=1.0.10,<2
+langgraph-checkpoint>=4.1.1
+langgraph-sdk>=0.4.4
+ollama>=0.6.0
+openai>=1.104.2,<3
+pydantic>=2.11.7
+python-dotenv>=1.1.1
+requests>=2.32.4
+streamlit>=1.47.1
+uvicorn>=0.35.0
