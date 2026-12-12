@@ -1,86 +1,140 @@
+ <div align="center">
+
 # AI Mental Health Support Agent
 
-An AI-powered mental health support application built with **LangGraph, LangChain, and LLMs**, designed to facilitate emotional check-ins, provide supportive conversations, discover mental health professionals, and enable user-authorized trusted-contact alerts.
+### AI-powered emotional support, therapist discovery & trusted-contact assistance
 
-The system combines cloud-based LLM orchestration with local MedGemma inference to create a flexible, safety-conscious conversational support experience.
+![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=flat&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat&logo=fastapi&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=flat&logo=streamlit&logoColor=white)
+![LangGraph](https://img.shields.io/badge/LangGraph-1C3C3C?style=flat)
+![OpenAI](https://img.shields.io/badge/OpenAI-412991?style=flat&logo=openai&logoColor=white)
+![Ollama](https://img.shields.io/badge/Ollama-000000?style=flat&logo=ollama&logoColor=white)
+![MedGemma](https://img.shields.io/badge/MedGemma-4285F4?style=flat)
+![Tavily](https://img.shields.io/badge/Tavily-0EA5E9?style=flat)
+
+*Combining conversational AI, specialized language models, and real-world integrations to make mental health support more accessible.*
+
+[Overview](#overview) · [Architecture](#architecture) · [Features](#key-features) · [Tech Stack](#tech-stack) · [Quickstart](#getting-started) · [API](#api-reference) · [Roadmap](#future-scope)
+
+</div>
+
+---
 
 ## Overview
 
-The application provides three core capabilities:
+The AI Mental Health Support Agent is a conversational application designed to provide general emotional support and help users access relevant mental health resources.
 
-- **AI-Powered Emotional Support:** Conversational check-ins with supportive responses generated through an LLM-powered agent.
-- **Therapist Discovery:** Search for mental health professionals using location-based queries powered by Tavily.
-- **Trusted Contact Alerts:** Request Telegram voice calls to a preconfigured trusted contact through a token-authorized workflow.
+It combines agentic LLM orchestration, specialized local model inference, web search, and external communication integrations within a unified application.
 
-The application uses a Streamlit frontend and FastAPI backend, with LangGraph managing the conversational agent workflow.
+The platform focuses on three primary capabilities:
 
-## System Architecture
+- **Emotional Support:** AI-powered conversations and emotional check-ins using LLM-based response generation.
+- **Therapist Discovery:** Search for mental health professionals and relevant resources using location-based web queries.
+- **Trusted Contact Assistance:** User-initiated Telegram voice-call requests to a preconfigured trusted contact through an authorized workflow.
+
+The application is built with a Streamlit frontend, FastAPI backend, and LangGraph-based agent orchestration.
+
+## Architecture
+
+The system separates conversational reasoning, specialized model inference, external search, and trusted-contact communication into distinct components.
 
 ```mermaid
 flowchart TD
     A[User] --> B[Streamlit Interface]
     B --> C[FastAPI Backend]
+
     C --> D[LangGraph Agent]
-    
+
     D <--> E[OpenAI LLM]
     D --> F[Ollama / MedGemma]
     D --> G[Tavily Search]
-    
-    G --> H[Therapist Discovery]
-    F --> I[Supportive Response]
-    E --> I
-    
-    B --> J[Trusted Contact Request]
-    J --> K[Token Authorization]
-    K --> L[CallMeBot]
-    L --> M[Telegram Voice Call]
+
+    F --> H[Supportive Response Draft]
+    E --> I[Response Generation]
+    H --> I
+
+    G --> J[Therapist Discovery]
+    J --> I
+
+    B --> K[Trusted Contact Request]
+    K --> L[Token Authorization]
+    L --> M[FastAPI Call Endpoint]
+    M --> N[CallMeBot]
+    N --> O[Telegram Voice Call]
 ```
+
+### Component Responsibilities
+
+| Component | Responsibility |
+|---|---|
+| Streamlit | Conversational interface and trusted-contact request UI |
+| FastAPI | API endpoints, request validation, and backend orchestration |
+| LangGraph | Agent workflow and tool routing |
+| OpenAI | Conversational response generation and reasoning |
+| MedGemma | Local supportive-response drafting through Ollama |
+| Tavily | Therapist and mental health resource discovery |
+| CallMeBot | Authorized Telegram voice-call integration |
+
+The trusted-contact calling workflow operates separately from the conversational agent.
 
 ## Key Features
 
-### 1. Conversational AI Support
-- AI-driven emotional check-ins and supportive conversations.
-- LangGraph-based agent orchestration and tool routing.
-- OpenAI-powered response generation.
-- Local MedGemma inference through Ollama for supportive response drafting.
+### 1. AI-Powered Emotional Support
+
+- Conversational emotional check-ins.
+- LLM-powered supportive response generation.
+- Specialized MedGemma inference through a local Ollama instance.
+- OpenAI-based agent reasoning and tool routing.
+- Conversation history maintained through Streamlit session state.
 
 ### 2. Therapist Discovery
-- Search for mental health professionals based on user-provided locations.
-- Live information retrieval through Tavily Search API.
-- Returns relevant directory links for users to explore and verify.
+
+- Search for therapists using a user-provided city or general location.
+- Live web retrieval through Tavily Search API.
+- Relevant directory and resource links.
+- Users can independently verify professional credentials and availability.
 
 ### 3. Trusted Contact Integration
+
 - User-initiated Telegram voice-call requests.
-- Token-based authorization for emergency contact requests.
+- Token-based authorization.
 - Configurable trusted-contact details.
-- Backend cooldown mechanism to limit repeated requests.
+- Backend cooldown mechanism to prevent repeated requests.
+- Call submission status returned by the backend.
 
 ### 4. Backend & API Infrastructure
-- FastAPI backend for conversational and contact-request endpoints.
+
+- FastAPI-powered backend architecture.
 - Pydantic-based request validation.
-- Separate frontend and backend execution.
-- Environment-based configuration and API credential management.
+- Independent frontend and backend processes.
+- Environment-based configuration and credential management.
+- Health-check endpoint and interactive API documentation.
 
-### 5. Testing & Reliability
-- Automated tests for API validation and agent routing.
-- Provider fallback testing.
-- Authorization and rate-limiting tests.
+### 5. Reliability & Testing
+
+- Automated API validation tests.
+- Agent routing and provider fallback tests.
+- Trusted-contact authorization and cooldown tests.
 - Streamlit session-history testing.
+- External service integrations mocked during testing.
 
-## Technology Stack
+## Tech Stack
 
 | Category | Technologies |
 |---|---|
-| Programming Language | Python 3.11+ |
-| AI Orchestration | LangChain, LangGraph |
+| Language | Python 3.11+ |
+| Agent Orchestration | LangChain, LangGraph |
 | LLM | OpenAI GPT-4.1-mini |
-| Local Inference | Ollama, MedGemma |
-| Search Integration | Tavily API |
+| Specialized Model | MedGemma |
+| Local Inference | Ollama |
+| Web Search | Tavily API |
 | Backend | FastAPI, Uvicorn |
 | Frontend | Streamlit |
-| API Validation | Pydantic |
-| External Integrations | CallMeBot, Telegram |
-| Testing | Unittest, FastAPI TestClient, Streamlit AppTest |
+| Validation | Pydantic |
+| Communication | CallMeBot, Telegram |
+| Configuration | python-dotenv |
+| Testing | unittest, FastAPI TestClient, Streamlit AppTest |
 
 ## Project Structure
 
@@ -90,17 +144,17 @@ AI-Mental-Health-Support-Agent/
 ├── backend/
 │   ├── ai_agent.py       # Agent logic and tool routing
 │   ├── config.py         # Environment configuration
-│   ├── main.py           # FastAPI routes and request handling
+│   ├── main.py           # FastAPI endpoints
 │   └── tools.py          # External service integrations
 │
 ├── tests/
 │   └── test_app.py       # Automated test suite
 │
-├── streamlit_app.py      # Streamlit user interface
-├── run_backend.py        # Backend launcher
-├── requirements.txt      # Dependencies
+├── .env.example          # Environment variables template
 ├── pyproject.toml        # Project configuration
-├── .env.example          # Environment template
+├── requirements.txt      # Dependencies
+├── run_backend.py        # Backend launcher
+├── streamlit_app.py      # Streamlit frontend
 └── README.md
 ```
 
@@ -111,7 +165,7 @@ AI-Mental-Health-Support-Agent/
 - Python 3.11 or newer
 - OpenAI API key
 - Tavily API key (for therapist discovery)
-- Ollama (for local MedGemma inference)
+- Ollama installed locally (for MedGemma inference)
 
 ### 1. Clone the Repository
 
@@ -123,101 +177,171 @@ cd AI-Mental-Health-Support-Agent
 
 ### 2. Create a Virtual Environment
 
+**Windows:**
+
 ```bash
 python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
 
-# Windows
-.venv\Scripts\activate
+**macOS / Linux:**
 
-# macOS / Linux
+```bash
+python3 -m venv .venv
 source .venv/bin/activate
 ```
 
 ### 3. Install Dependencies
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 ### 4. Configure Environment Variables
 
-Create a `.env` file using the provided template.
+Copy the example environment file:
+
+```bash
+# Windows
+Copy-Item .env.example .env
+
+# macOS / Linux
+cp .env.example .env
+```
+
+Configure the required credentials:
 
 ```env
 OPENAI_API_KEY=your_openai_api_key
+OPENAI_MODEL=gpt-4.1-mini
+
 TAVILY_API_KEY=your_tavily_api_key
 
 EMERGENCY_CONTACT=your_telegram_username
 EMERGENCY_CALL_TOKEN=your_secret_token
 ```
 
-Additional configuration options are documented in `.env.example`.
+Additional optional settings are available in `.env.example`.
 
-### 5. Configure Local MedGemma
+### 5. Configure MedGemma
 
-Install and start Ollama, then pull the required model:
+Install Ollama and download the configured MedGemma model:
 
 ```bash
 ollama pull alibayram/medgemma:4b
 ```
 
-### 6. Run the Application
+Ensure Ollama is running before using local model inference.
 
-Start the FastAPI backend:
+### 6. Start the Backend
+
+Open a terminal and execute:
 
 ```bash
 python run_backend.py
 ```
 
-In a separate terminal, start the Streamlit frontend:
+For development with automatic reload:
 
 ```bash
-streamlit run streamlit_app.py
+python -m uvicorn backend.main:app --reload
 ```
 
-The application will be accessible through the local Streamlit URL.
+### 7. Start the Frontend
 
-## API Endpoints
+Open another terminal:
 
-| Method | Endpoint | Purpose |
+```bash
+streamlit run streamlit_app.py --server.address 127.0.0.1
+```
+
+The application will be available at:
+
+```text
+http://localhost:8501
+```
+
+FastAPI documentation:
+
+```text
+http://localhost:8000/docs
+```
+
+## API Reference
+
+| Method | Endpoint | Description |
 |---|---|---|
-| GET | `/health` | Backend health and configuration check |
+| GET | `/health` | Backend health and configuration status |
 | POST | `/ask` | Process conversational support requests |
 | POST | `/emergency-call` | Submit an authorized trusted-contact call request |
 
-Interactive API documentation is available at `/docs` when the FastAPI server is running.
+### Request Examples
 
-## Running Tests
+**Conversational Support**
 
-Execute the automated test suite:
+```json
+{
+  "message": "I'm feeling overwhelmed today",
+  "history": []
+}
+```
+
+**Trusted Contact Request**
+
+```http
+POST /emergency-call
+Call-Token: your_secret_token
+```
+
+The trusted-contact endpoint requires a configured recipient and valid authorization token.
+
+## Testing
+
+Run the automated test suite:
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-The tests cover API validation, agent routing, provider integrations, authorization, cooldown handling, and frontend session history.
+The tests cover:
+
+- API request validation.
+- LangGraph agent routing.
+- External provider integrations and fallback handling.
+- Trusted-contact authorization.
+- Cooldown and rate-limiting behaviour.
+- Streamlit session history.
+
+External integrations are mocked during automated tests.
 
 ## Safety & Responsible Use
 
-- This application provides general conversational support and is not a substitute for licensed mental health professionals.
-- It does not provide clinical diagnoses or replace professional treatment.
+This project is intended for general emotional support and educational experimentation.
+
+- It does not provide clinical diagnoses or replace professional mental health care.
+- AI-generated responses should not be treated as medical advice.
+- Therapist listings and professional credentials should be independently verified.
 - Trusted-contact calls require explicit user action and authorization.
-- Call submission does not guarantee that the recipient receives or answers the call.
+- Call submission does not guarantee successful delivery or that the recipient answers.
 - In an immediate emergency, contact local emergency services directly.
 
 ## Future Scope
 
-Potential improvements include:
-- Enhanced conversational memory and personalized support.
-- Multilingual conversational capabilities.
+Potential areas for further development:
+
+- Enhanced conversational memory and personalization.
+- Multilingual support.
 - Expanded mental health resource integrations.
-- Improved evaluation of response quality and safety.
-- Additional monitoring and reliability mechanisms.
+- Improved response evaluation and safety mechanisms.
+- Voice-based conversational interaction.
+- Containerized deployment and scalability improvements.
 
 ---
 
 <div align="center">
 
-**Built with AI, Agentic Workflows, and Responsible Engineering.**
+### Built with AI, Agentic Workflows & Responsible Engineering
+
+*Technology should make meaningful support more accessible.*
 
 </div>
