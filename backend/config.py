@@ -13,7 +13,9 @@ DEFAULT_EMERGENCY_MESSAGE = (
 )
 EMERGENCY_CONTACT = os.getenv("EMERGENCY_CONTACT", "").strip()
 EMERGENCY_CALL_TOKEN = os.getenv("EMERGENCY_CALL_TOKEN", "").strip()
+ENABLE_TRUSTED_CONTACT_CALLS = os.getenv("ENABLE_TRUSTED_CONTACT_CALLS", "").strip().lower() == "true"
 EMERGENCY_MESSAGE = os.getenv("EMERGENCY_MESSAGE", "").strip() or DEFAULT_EMERGENCY_MESSAGE
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "").strip()
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "").strip() or "gpt-4.1-mini"
+ENABLE_MULTI_AGENT_CHAT = os.getenv("ENABLE_MULTI_AGENT_CHAT", "").strip().lower() == "true"
 TAVILY_API_KEY = os.getenv("TAVILY_API_KEY", "").strip()

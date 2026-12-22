@@ -1,0 +1,6 @@
+**
+!Dockerfile
+!requirements.txt
+!backend/
+!backend/*.py
+!streamlit_app.py

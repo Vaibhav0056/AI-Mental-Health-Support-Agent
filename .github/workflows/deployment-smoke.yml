@@ -1,0 +1,68 @@
+name: Deployment smoke test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build and start Compose services
+        run: docker compose up --build -d --wait --wait-timeout 120
+      - name: Check public HTTP and Streamlit WebSocket
+        run: |
+          curl --fail --silent --show-error --retry 8 --retry-connrefused http://127.0.0.1:8080/_stcore/health
+          curl --fail --silent --show-error http://127.0.0.1:8080/ -o /dev/null
+          python3 - <<'PY'
+          from http.client import HTTPConnection
+
+          connection = HTTPConnection("127.0.0.1", 8080, timeout=5)
+          try:
+              connection.request("GET", "/_stcore/stream", headers={
+                  "Origin": "http://127.0.0.1:8080",
+                  "Connection": "Upgrade",
+                  "Upgrade": "websocket",
+                  "Sec-WebSocket-Version": "13",
+                  "Sec-WebSocket-Key": "dGhlIHNhbXBsZSBub25jZQ==",
+                  "Sec-WebSocket-Protocol": "streamlit",
+              })
+              response = connection.getresponse()
+              assert response.status == 101, response.status
+          finally:
+              connection.close()
+          PY
+      - name: Check the private API from the frontend container
+        run: |
+          docker compose exec -T frontend python - <<'PY'
+          import os
+
+          import requests
+
+          backend = os.environ["MENTAL_HEALTH_AGENT_BACKEND_URL"]
+          response = requests.get(f"{backend}/health", timeout=5)
+          response.raise_for_status()
+          assert response.json() == {"status": "ok", "chat_configured": False}
+
+          response = requests.post(f"{backend}/ask", json={"message": "I want to end my life."}, timeout=5)
+          response.raise_for_status()
+          assert "emergency services" in response.json()["response"]
+
+          response = requests.post(f"{backend}/emergency-call", timeout=5)
+          assert response.status_code == 503
+          PY
+      - name: Show container logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Stop services
+        if: always()
+        run: docker compose down

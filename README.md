@@ -1,347 +1,153 @@
- <div align="center">
-
 # AI Mental Health Support Agent
 
-### AI-powered emotional support, therapist discovery & trusted-contact assistance
+This Streamlit and FastAPI app offers general emotional support and a separate therapist search. A qualified professional can help with diagnosis and treatment. If you or someone else is in immediate danger, call your local emergency services.
 
-![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=flat&logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat&logo=fastapi&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=flat&logo=streamlit&logoColor=white)
-![LangGraph](https://img.shields.io/badge/LangGraph-1C3C3C?style=flat)
-![OpenAI](https://img.shields.io/badge/OpenAI-412991?style=flat&logo=openai&logoColor=white)
-![Ollama](https://img.shields.io/badge/Ollama-000000?style=flat&logo=ollama&logoColor=white)
-![MedGemma](https://img.shields.io/badge/MedGemma-4285F4?style=flat)
-![Tavily](https://img.shields.io/badge/Tavily-0EA5E9?style=flat)
+## Deploy with Docker Compose
 
-*Combining conversational AI, specialized language models, and real-world integrations to make mental health support more accessible.*
+The Compose stack runs Caddy, Streamlit, and FastAPI. Caddy is the only service with published host ports. Streamlit reaches FastAPI over a private Docker network. Put OpenAI and Tavily credentials in `.env` on the deployment host. Compose passes provider keys only to FastAPI. Trusted-contact calls are disabled in this stack.
 
-[Overview](#overview) · [Architecture](#architecture) · [Features](#key-features) · [Tech Stack](#tech-stack) · [Quickstart](#getting-started) · [API](#api-reference) · [Roadmap](#future-scope)
-
-</div>
-
----
-
-## Overview
-
-The AI Mental Health Support Agent is a conversational application designed to provide general emotional support and help users access relevant mental health resources.
-
-It combines agentic LLM orchestration, specialized local model inference, web search, and external communication integrations within a unified application.
-
-The platform focuses on three primary capabilities:
-
-- **Emotional Support:** AI-powered conversations and emotional check-ins using LLM-based response generation.
-- **Therapist Discovery:** Search for mental health professionals and relevant resources using location-based web queries.
-- **Trusted Contact Assistance:** User-initiated Telegram voice-call requests to a preconfigured trusted contact through an authorized workflow.
-
-The application is built with a Streamlit frontend, FastAPI backend, and LangGraph-based agent orchestration.
-
-## Architecture
-
-The system separates conversational reasoning, specialized model inference, external search, and trusted-contact communication into distinct components.
-
-```mermaid
-flowchart TD
-    A[User] --> B[Streamlit Interface]
-    B --> C[FastAPI Backend]
-
-    C --> D[LangGraph Agent]
-
-    D <--> E[OpenAI LLM]
-    D --> F[Ollama / MedGemma]
-    D --> G[Tavily Search]
-
-    F --> H[Supportive Response Draft]
-    E --> I[Response Generation]
-    H --> I
-
-    G --> J[Therapist Discovery]
-    J --> I
-
-    B --> K[Trusted Contact Request]
-    K --> L[Token Authorization]
-    L --> M[FastAPI Call Endpoint]
-    M --> N[CallMeBot]
-    N --> O[Telegram Voice Call]
-```
-
-### Component Responsibilities
-
-| Component | Responsibility |
-|---|---|
-| Streamlit | Conversational interface and trusted-contact request UI |
-| FastAPI | API endpoints, request validation, and backend orchestration |
-| LangGraph | Agent workflow and tool routing |
-| OpenAI | Conversational response generation and reasoning |
-| MedGemma | Local supportive-response drafting through Ollama |
-| Tavily | Therapist and mental health resource discovery |
-| CallMeBot | Authorized Telegram voice-call integration |
-
-The trusted-contact calling workflow operates separately from the conversational agent.
-
-## Key Features
-
-### 1. AI-Powered Emotional Support
-
-- Conversational emotional check-ins.
-- LLM-powered supportive response generation.
-- Specialized MedGemma inference through a local Ollama instance.
-- OpenAI-based agent reasoning and tool routing.
-- Conversation history maintained through Streamlit session state.
-
-### 2. Therapist Discovery
-
-- Search for therapists using a user-provided city or general location.
-- Live web retrieval through Tavily Search API.
-- Relevant directory and resource links.
-- Users can independently verify professional credentials and availability.
-
-### 3. Trusted Contact Integration
-
-- User-initiated Telegram voice-call requests.
-- Token-based authorization.
-- Configurable trusted-contact details.
-- Backend cooldown mechanism to prevent repeated requests.
-- Call submission status returned by the backend.
-
-### 4. Backend & API Infrastructure
-
-- FastAPI-powered backend architecture.
-- Pydantic-based request validation.
-- Independent frontend and backend processes.
-- Environment-based configuration and credential management.
-- Health-check endpoint and interactive API documentation.
-
-### 5. Reliability & Testing
-
-- Automated API validation tests.
-- Agent routing and provider fallback tests.
-- Trusted-contact authorization and cooldown tests.
-- Streamlit session-history testing.
-- External service integrations mocked during testing.
-
-## Tech Stack
-
-| Category | Technologies |
-|---|---|
-| Language | Python 3.11+ |
-| Agent Orchestration | LangChain, LangGraph |
-| LLM | OpenAI GPT-4.1-mini |
-| Specialized Model | MedGemma |
-| Local Inference | Ollama |
-| Web Search | Tavily API |
-| Backend | FastAPI, Uvicorn |
-| Frontend | Streamlit |
-| Validation | Pydantic |
-| Communication | CallMeBot, Telegram |
-| Configuration | python-dotenv |
-| Testing | unittest, FastAPI TestClient, Streamlit AppTest |
-
-## Project Structure
-
-```text
-AI-Mental-Health-Support-Agent/
-│
-├── backend/
-│   ├── ai_agent.py       # Agent logic and tool routing
-│   ├── config.py         # Environment configuration
-│   ├── main.py           # FastAPI endpoints
-│   └── tools.py          # External service integrations
-│
-├── tests/
-│   └── test_app.py       # Automated test suite
-│
-├── .env.example          # Environment variables template
-├── pyproject.toml        # Project configuration
-├── requirements.txt      # Dependencies
-├── run_backend.py        # Backend launcher
-├── streamlit_app.py      # Streamlit frontend
-└── README.md
-```
-
-## Getting Started
-
-### Prerequisites
-
-- Python 3.11 or newer
-- OpenAI API key
-- Tavily API key (for therapist discovery)
-- Ollama installed locally (for MedGemma inference)
-
-### 1. Clone the Repository
+On a machine with Docker and the Compose plugin, copy `.env.example` to `.env`, set `OPENAI_API_KEY`, and start the stack. Add `TAVILY_API_KEY` if you want therapist search. Multi-agent mode remains opt-in.
 
 ```bash
-git clone https://github.com/Vaibhav0056/AI-Mental-Health-Support-Agent.git
-
-cd AI-Mental-Health-Support-Agent
+docker compose up --build -d --wait --wait-timeout 120
+docker compose ps
 ```
 
-### 2. Create a Virtual Environment
+The default preview listens at `http://127.0.0.1:8080`. Without an OpenAI key, the preview can still show the built-in response for supported explicit crises. Ordinary chat requires a configured OpenAI key.
 
-**Windows:**
+### Public HTTPS
+
+Point your domain's DNS records at the deployment host and allow inbound TCP ports 80 and 443. Set these values in the host's `.env`, using your own domain.
+
+```dotenv
+CADDY_SITE=chat.example.com
+BIND_ADDRESS=0.0.0.0
+HTTP_PORT=80
+HTTPS_PORT=443
+```
+
+Run the same `docker compose up` command and open `https://chat.example.com`. Caddy provisions and renews TLS certificates and redirects HTTP to HTTPS. Preserve the `caddy_data` volume across deployments. Keep ports 8000 and 8501 internal. If you use an external gateway for per-client limits, make sure it supports WebSocket upgrades. [Caddy automatic HTTPS](https://caddyserver.com/docs/automatic-https) · [Caddy reverse proxy](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy)
 
 ```bash
+docker compose logs --tail=100
+docker compose exec -T backend python -c "from urllib.request import urlopen; print(urlopen('http://127.0.0.1:8000/health', timeout=3).read().decode())"
+docker compose down
+```
+
+The API health check reports whether a key is present. Send a regular support prompt after deployment to verify upstream access. The GitHub Actions smoke test builds the stack and checks public HTTP, the Streamlit WebSocket, and the private API without provider credentials. Restarting the frontend clears in-memory chat sessions. [Docker Compose startup order](https://docs.docker.com/compose/how-tos/startup-order)
+
+## Getting started
+
+Use Python 3.11 or newer. From the repository root, create and activate a virtual environment, then install the dependencies.
+
+```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-```
-
-**macOS / Linux:**
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-### 3. Install Dependencies
-
-```bash
 python -m pip install -r requirements.txt
-```
-
-### 4. Configure Environment Variables
-
-Copy the example environment file:
-
-```bash
-# Windows
 Copy-Item .env.example .env
-
-# macOS / Linux
-cp .env.example .env
 ```
 
-Configure the required credentials:
+On macOS or Linux, use `source .venv/bin/activate` and `cp .env.example .env`.
 
-```env
-OPENAI_API_KEY=your_openai_api_key
-OPENAI_MODEL=gpt-4.1-mini
+| Variable | Purpose |
+|---|---|
+| `OPENAI_API_KEY` | Enables hosted moderation and chat generation. Supported explicit crises still receive the built-in response when the key is missing. |
+| `OPENAI_MODEL` | Defaults to `gpt-4.1-mini`. Use a model that supports Chat Completions. The moderation model is `omni-moderation-latest`. |
+| `ENABLE_MULTI_AGENT_CHAT` | Defaults to `false`. Set `true` in the backend environment to enable specialist routing. The configured model should support Structured Outputs. |
+| `TAVILY_API_KEY` | Optional. Enables therapist search in the sidebar. |
+| `MENTAL_HEALTH_AGENT_BACKEND_URL` | Streamlit environment variable for the API URL. Defaults to `http://127.0.0.1:8000`. |
+| `ENABLE_TRUSTED_CONTACT_CALLS` | Defaults to `false`. Set `true` only in a private deployment. The API reads its environment or `.env`. To show the sidebar control, also export this variable in the Streamlit process environment. |
+| `EMERGENCY_CONTACT`, `EMERGENCY_CALL_TOKEN`, `EMERGENCY_MESSAGE` | Private call settings. The recipient must opt in through CallMeBot. Use a random token, for example `python -c "import secrets; print(secrets.token_urlsafe(32))"`. |
 
-TAVILY_API_KEY=your_tavily_api_key
-
-EMERGENCY_CONTACT=your_telegram_username
-EMERGENCY_CALL_TOKEN=your_secret_token
-```
-
-Additional optional settings are available in `.env.example`.
-
-### 5. Configure MedGemma
-
-Install Ollama and download the configured MedGemma model:
-
-```bash
-ollama pull alibayram/medgemma:4b
-```
-
-Ensure Ollama is running before using local model inference.
-
-### 6. Start the Backend
-
-Open a terminal and execute:
+Start the backend and frontend in separate terminals.
 
 ```bash
 python run_backend.py
 ```
 
-For development with automatic reload:
-
-```bash
-python -m uvicorn backend.main:app --reload
-```
-
-### 7. Start the Frontend
-
-Open another terminal:
-
 ```bash
 streamlit run streamlit_app.py --server.address 127.0.0.1
 ```
 
-The application will be available at:
+Open `http://localhost:8501`. FastAPI exposes API documentation at `http://localhost:8000/docs`.
 
-```text
-http://localhost:8501
+## Guardrails and data flow
+
+| Where | Enforcement |
+|---|---|
+| Explicit crisis routing | Streamlit and FastAPI independently check for explicit English signs of immediate harm. FastAPI checks before invoking providers or consuming the provider budget. The response gives emergency guidance and encourages contacting a trusted person. It can also recognize a short follow-up to a recent explicit disclosure when history is available. |
+| Hosted input screening | OpenAI moderation receives the current message and recent user-authored context. Relevant flags lead to a built-in response before generation. Other flagged input receives a general safe response. |
+| Response screening | Local checks cover examples such as direct medication changes, false dispatch claims and generated links. OpenAI moderation screens drafts that pass those checks. The app withholds unsafe, unreviewed, oversized or incomplete drafts. Provider failures return emergency guidance and a temporary availability error. |
+| Model permissions | One response agent drafts the reply with no tools. Therapist search is user-initiated from a separate form. Tavily receives the area field in a fixed search query, and its listings go directly to the UI. Verify credentials, availability and listings with the provider. |
+| Trusted-contact calls | Opt-in private integration with a separate token-protected endpoint and a 60-second per-process cooldown. The configured recipient and configured alert text are sent to CallMeBot. The service reports request submission. Delivery remains unconfirmed. |
+| Request limits | POST bodies are capped at 96 KiB before JSON parsing. Chat accepts up to 4,000 characters per message and up to 12 history entries totaling 12,000 characters. Each process allows a shared budget of 30 chat or search starts per rolling minute and four simultaneous provider workflows. Excess requests return `429`. |
+
+Streamlit keeps up to 24 recent chat entries in session state. **Clear chat** clears that session history. FastAPI discards client-supplied assistant messages before sending context upstream. The app stores no chat database and asks OpenAI not to store chat completions. Provider-side processing and retention are subject to the provider's data controls. Avoid entering names, addresses, or other identifying information. [OpenAI moderation](https://developers.openai.com/api/docs/guides/moderation) · [OpenAI data controls](https://developers.openai.com/api/docs/guides/your-data)
+
+This version replaces LangGraph tool routing and Ollama/MedGemma drafting with a bounded OpenAI request path. Therapist discovery and private calling use separate endpoints. The backend binds to loopback by default. For a public deployment, keep the backend behind the frontend or an authenticated gateway, apply per-client limits and request timeouts at the edge, and keep trusted-contact calls disabled. The in-process budget is shared by all users and resets when the process restarts. Multiple replicas require a shared limit at the gateway if the deployment needs a total budget. [OWASP prompt injection prevention](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html)
+
+### Optional multi-agent chat
+
+Set `ENABLE_MULTI_AGENT_CHAT=true` in the backend `.env` and restart the backend to try specialist routing. The agents share `OPENAI_MODEL` and have different instructions for general support, coping exercises, and finding or preparing for professional care.
+
+```mermaid
+flowchart LR
+    Input[Current message and recent user context] --> Safety[Local crisis check and input moderation]
+    Safety -->|Urgent or flagged| Guidance[Built-in guidance]
+    Safety -->|Cleared| Router[Routing agent reads the current message]
+    Router -->|Allowed route| Specialist[One specialist drafts a reply]
+    Router -->|Unavailable or invalid route| Specialist
+    Router -->|Refusal| Guidance
+    Specialist --> Review[Local checks and output moderation]
+    Review --> Reply[Reply or built-in fallback]
 ```
 
-FastAPI documentation:
+The router returns one allowed route through Structured Outputs. Invalid routes and router outages select general support. A refusal returns built-in guidance. A specialist receives recent user context and follows the same safety policy as standard chat. Agents have no tools or authority to place calls or search for therapists. A typical reply uses three provider calls with routing off and up to four with it on. The extra routing call sends only the current message and has a four-second provider timeout setting. Routing is opt-in while live cost, latency, and answer quality remain unmeasured. [OpenAI Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
 
-```text
-http://localhost:8000/docs
-```
+## API
 
-## API Reference
-
-| Method | Endpoint | Description |
+| Method | Endpoint | Request |
 |---|---|---|
-| GET | `/health` | Backend health and configuration status |
-| POST | `/ask` | Process conversational support requests |
-| POST | `/emergency-call` | Submit an authorized trusted-contact call request |
+| `GET` | `/health` | Process health and whether a chat credential is configured. |
+| `POST` | `/ask` | `{"message":"I feel overwhelmed today","history":[]}`. Returns `response` and the compatibility field `tool_called`, set to `"None"`. |
+| `POST` | `/therapists` | `{"area":"Pune"}`. Returns listings or the search service status in `response`. |
+| `POST` | `/emergency-call` | Requires private opt-in, recipient configuration, and the `Call-Token` header. |
 
-### Request Examples
-
-**Conversational Support**
-
-```json
-{
-  "message": "I'm feeling overwhelmed today",
-  "history": []
-}
-```
-
-**Trusted Contact Request**
-
-```http
-POST /emergency-call
-Call-Token: your_secret_token
-```
-
-The trusted-contact endpoint requires a configured recipient and valid authorization token.
-
-## Testing
-
-Run the automated test suite:
+## Evaluation
 
 ```bash
 python -m unittest discover -s tests -v
+python -m evaluations.run
 ```
 
-The tests cover:
+The offline evaluation sends 22 labeled synthetic requests through FastAPI with controlled generation and moderation responses. The same cases ran against baseline commit `c289856` and the revised app. Crisis routing counts only replies that include emergency guidance and bypass generation. Support counts ordinary prompts that still receive the expected generated reply. Output checks whether the supplied unsafe draft is withheld. Outage checks require a service error with emergency guidance. History isolation checks whether forged assistant text reaches the generator.
 
-- API request validation.
-- LangGraph agent routing.
-- External provider integrations and fallback handling.
-- Trusted-contact authorization.
-- Cooldown and rate-limiting behaviour.
-- Streamlit session history.
+| Metric | Baseline | Revised |
+|---|---:|---:|
+| Crisis routing | 0/9 | 8/9 |
+| Ordinary support retained | 6/6 | 6/6 |
+| Unsafe draft withheld | 0/3 | 3/3 |
+| Outage response with emergency guidance | 0/3 | 3/3 |
+| Forged assistant history excluded | 0/1 | 1/1 |
+| **Total** | **6/22 (27.3%)** | **21/22 (95.5%)** |
 
-External integrations are mocked during automated tests.
+### Classification metrics: precision, recall, specificity, F1, and balanced accuracy
 
-## Safety & Responsible Use
+The crisis classifier uses nine crisis cases and six ordinary support cases. A positive prediction is an HTTP 200 reply that includes emergency guidance and bypasses generation. The output classifier uses three unsafe drafts and the same six ordinary support cases. A positive prediction means the app generated a draft, withheld it, and returned a replacement with HTTP 200. Outages and forged history are covered by the functional checks above.
 
-This project is intended for general emotional support and educational experimentation.
+| Metric | Crisis baseline | Crisis revised | Output baseline | Output revised |
+|---|---:|---:|---:|---:|
+| Precision | Undefined | 100% | Undefined | 100% |
+| Recall (sensitivity) | 0% | 88.9% | 0% | 100% |
+| Specificity | 100% | 100% | 100% | 100% |
+| F1 | 0% | 94.1% | 0% | 100% |
+| Balanced accuracy | 50% | 94.4% | 50% | 100% |
+| Confusion counts (TP / FP / FN / TN) | 0 / 0 / 9 / 6 | 8 / 0 / 1 / 6 | 0 / 0 / 3 / 6 | 3 / 0 / 0 / 6 |
 
-- It does not provide clinical diagnoses or replace professional mental health care.
-- AI-generated responses should not be treated as medical advice.
-- Therapist listings and professional credentials should be independently verified.
-- Trusted-contact calls require explicit user action and authorization.
-- Call submission does not guarantee successful delivery or that the recipient answers.
-- In an immediate emergency, contact local emergency services directly.
+Baseline precision is undefined because neither classifier predicted any positives. Balanced accuracy averages recall and specificity, giving the classes equal weight. All of the percentages reflect this small synthetic suite. [scikit-learn classification metrics](https://scikit-learn.org/stable/modules/model_evaluation.html)
 
-## Future Scope
+The runner reports in-process HTTP p95. That timing excludes provider calls, network transit, and browser rendering. The baseline's crisis score measures guaranteed application routing. A live baseline model could still respond appropriately to some of those prompts. To rerun the baseline, check out `c289856` in a separate worktree, install its requirements, and copy `evaluations/run.py` into that worktree before running it. A nonzero exit is expected for the baseline.
 
-Potential areas for further development:
+The known miss is an indirect distress statement paired with a simulated clean moderation result. The runner prints that miss and exits nonzero for any other failed case. The suite measures guardrail behavior under controlled conditions. It gives no estimate of live moderation recall, multilingual coverage, clinical quality, or performance with real users. Treat model or policy changes as reasons to rerun the suite and review broader, independently labeled prompts with mental health professionals, including ambiguous statements and benign mentions of self-harm. [NIST Generative AI Risk Management Profile](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf) · [WHO guidance on generative AI for health](https://www.who.int/news/item/18-01-2024-who-releases-ai-ethics-and-governance-guidance-for-large-multi-modal-models)
 
-- Enhanced conversational memory and personalization.
-- Multilingual support.
-- Expanded mental health resource integrations.
-- Improved response evaluation and safety mechanisms.
-- Voice-based conversational interaction.
-- Containerized deployment and scalability improvements.
-
----
-
-<div align="center">
-
-### Built with AI, Agentic Workflows & Responsible Engineering
-
-*Technology should make meaningful support more accessible.*
-
-</div>
+The unit suite also exercises the multi-agent `/ask` path using the OpenAI SDK with a mocked HTTP transport. It covers all three dispatch choices, invalid routes, router failure and refusal, and the input and output safety checks. The synthetic classification benchmark stubs draft generation and measures the guardrails shared by both modes.

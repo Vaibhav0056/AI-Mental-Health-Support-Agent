@@ -1,0 +1,7 @@
+{$CADDY_SITE::80} {
+	header {
+		Referrer-Policy no-referrer
+		X-Content-Type-Options nosniff
+	}
+	reverse_proxy {$STREAMLIT_UPSTREAM:frontend:8501}
+}
