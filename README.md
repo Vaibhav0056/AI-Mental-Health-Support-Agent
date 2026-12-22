@@ -1,4 +1,21 @@
-# AI Mental Health Support Agent
+<div align="center">
+
+<h1>AI Mental Health Support Agent</h1>
+
+<p><strong>AI-powered emotional support, crisis-aware routing, and therapist search</strong></p>
+
+<p>
+  <img src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white" alt="Python 3.11 or newer">
+  <img src="https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white" alt="FastAPI">
+  <img src="https://img.shields.io/badge/UI-Streamlit-FF4B4B?logo=streamlit&logoColor=white" alt="Streamlit">
+  <img src="https://img.shields.io/badge/AI-OpenAI-412991?logo=openai&logoColor=white" alt="OpenAI">
+</p>
+
+<p><em>A private-by-default space for support, with clear paths to human help when needed.</em></p>
+
+<p><a href="#ai-mental-health-support-agent">Overview</a> | <a href="#getting-started">Quickstart</a> | <a href="#guardrails-and-data-flow">Guardrails</a> | <a href="#api">API</a> | <a href="#evaluation">Evaluation</a> | <a href="#deploy-with-docker-compose">Deployment</a></p>
+
+</div>
 
 This Streamlit and FastAPI app offers general emotional support and a separate therapist search. A qualified professional can help with diagnosis and treatment. If you or someone else is in immediate danger, call your local emergency services.
 
